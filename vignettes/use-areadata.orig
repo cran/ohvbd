@@ -1,0 +1,365 @@
+---
+title: "Sourcing climatic data from AREAdata"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sourcing climatic data from AREAdata}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r earlypkgload, include=FALSE}
+library(ohvbd)
+runstart <- lubridate::now()
+```
+
+```{r options, include=FALSE}
+# Suppress cli output in non-interactive mode
+if (!rlang::is_interactive()) {
+  options(cli.default_handler = function(msg) invisible(NULL))
+} else {
+  options(cli.default_handler = NULL)
+}
+
+```
+
+
+## Introduction
+
+Often when presented with a set of population dynamic data, we may wish to investigate the abiotic conditions such as temperature or humidity that these dynamics occurred under.
+
+Ideally this sort of data would have been collected at the same time as the dynamics data. However with data collected for one project and then repurposed for another, this is often not possible.
+
+In such scenarios it is possible to link the location of the data with other measurements of abiotic variables in the area.
+
+These can be retrieved from raster files provided by projects such as the ERA5 data store from the Copernicus project, however often this is a large amount of data for a small number of datapoints.
+
+## AREAdata
+
+An alternative method for gathering this data is through the AREAdata project, which provides historical and forecast data aggregated at different spatial scales.
+
+### Setting up the cache
+
+The downloads for AREAdata are generally quite large, but rarely updated. As such it's worthwhile keeping these files around if you'll use them regularly.
+
+To do this let's run a command to set up a local cache.
+
+```{r setup_cache}
+library(ohvbd)
+set_default_ohvbd_cache()
+```
+
+Now you've done this, your cached data will not be deleted when you close R (though you must run this command once per session).
+
+When you run this on your own computer, you will receive a message giving instructions on how to permanently set this using your [.Rprofile](https://docs.posit.co/ide/user/ide/guide/environments/r/managing-r.html#rprofile) file.
+
+### Data
+
+Now you have set up your cache, let's take a look at the format of data retrieved from AREAdata (we will deconstruct this command properly in a bit):
+
+```{r example_ad}
+ad_df <- fetch_ad(metric = "temp", gid = 0, use_cache = TRUE)
+# Display only a brief summary of the data
+summary(ad_df)
+```
+
+```{r ad_num, include=FALSE}
+ad_num <- ncol(ad_df) * nrow(ad_df)
+```
+
+So that is quite a lot of data! Way too much to print here, given that it's `r ad_num` entries, however if you want to print all the data rather than just a summary, you can use the print command:
+
+```{r fullprint, eval=FALSE, echo=TRUE}
+print(ad_df)
+```
+
+AREAdata outputs are formatted as matrices. Here the rows correspond to locations (identified by GADM codes):
+
+```{r row_names}
+head(rownames(ad_df))
+```
+
+Meanwhile the column names correspond to the day that the data refers to:
+
+```{r col_names}
+head(colnames(ad_df))
+```
+
+So the value at `ad_df["Angola", "2020-01-01"]` corresponds to the value of the metric (in this case temperature) in Angola on 2020-01-01:
+
+```{r individual_row}
+ad_df["Angola", "2020-01-01"]
+```
+## Deconstructing `fetch_ad()`
+
+That call above to `fetch_ad()` used some slightly odd parameters, so let's break that down a bit.
+
+The arguments we provided were
+
+1. metric = "temp"
+2. gid = 0
+3. use_cache = TRUE
+4. cache_location = cachepath
+
+### `metric`
+
+The metric argument tells `fetch_ad()` what type of data it should retrieve from AREAdata.
+
+There are many valid options for this including temperature and humidity. (See [AREAdata](https://pearselab.github.io/areadata/download-links/) or run `?fetch_ad()` in the R console for a full list).
+
+### `gid`
+
+The gid argument tells `fetch_ad()` the spatial scale to download (with higher numbers corresponding to finer scales, at the cost of larger download sizes).
+
+### `use_cache` and `cache_location`
+
+As the AREAdata files are large and monolithic, it is often advantageous to download data at an given spatial scale only once.
+
+We can do this by caching the files and retrieving them as needed. Whilst you could do this manually, `ohvbd` already has the functionality to perform this behind the scenes.
+
+If we set `use_cache = TRUE` then instead of downloading from the repository immediately, `ohvbd` will first try to load any cached version that may be present.
+
+Typically, the cache location is a folder in your user directory, obtained from `tools::R_user_dir()`. However, if you want to overwrite it (such as if you want to share the cache between different scripts) you can provide an alternative path to save data to.
+
+### Example
+
+So given the above, let's construct another function call to download relative humidity data at the province level (gid 1), caching in the same folder.
+
+```{r relhumid}
+temp_gid1<- fetch_ad(metric = "relhumid", gid = 1, use_cache = TRUE)
+```
+
+## Extracting specific data
+
+Extracting data from this matrix can be fiddly, but luckily `ohvbd` also provides a function to aid in that: `glean_ad()`.
+
+So let's again try to extract the same data as previously, the temperature in Angola on 2020-01-01:
+
+```{r glean_basic}
+ad_df |> glean_ad(targetdate = "2020-01-01", places = "Angola")
+```
+*Note: ignore the `attr` part of the output, this data just allows `ohvbd` to ensure consistency between its functions.*
+
+
+Wonderful! But what if we want a range of dates, or many places? What if the dates fall outside the dates that we have data for, or the places are not actually present in the data?
+
+This is where `glean_ad()` really shines.
+
+### Dates and date ranges
+
+Let's first look at the flexibility of the date arguments to `glean_ad()`.
+
+If we (for example) want not just one day, we can specify either a vector of dates, or a less exact date as `targetdate`
+
+```{r glean_multidate}
+ad_df |> glean_ad(
+  targetdate = c("2020-01-01", "2020-01-02", "2020-01-05"),
+  places = "Angola"
+)
+```
+
+```{r glean_month}
+ad_df |> glean_ad(targetdate = "2020-01", places = "Angola")
+```
+
+```{r glean_year}
+# 366 days of data return as 2020 is a leap year
+length(ad_df |> glean_ad(targetdate = "2020", places = "Angola"))
+```
+
+If we would instead like to specify a date range, we can add the argument `enddate`.
+
+_Note: the end date is defined **exclusively**, meaning that any date before it (and on or after the target date) is considered to be "in"._
+
+```{r glean_range}
+ad_df |> glean_ad(
+  targetdate = "2020-01-01",
+  enddate = "2020-01-04",
+  places = "Angola"
+)
+```
+
+### Places
+
+Multiple places to extract data for can also be provided as a vector of places:
+
+```{r glean_places}
+ad_df |> glean_ad(
+  targetdate = "2020-01-01",
+  places = c("Angola", "Latvia", "United Kingdom")
+)
+```
+
+This can be combined with the date filters above to create a more restrictive extraction:
+
+```{r glean_exact}
+ad_df |> glean_ad(
+  targetdate = "2020-01-01",
+  enddate = "2020-01-04",
+  places = c("Angola", "Latvia", "United Kingdom")
+)
+```
+
+### Resiliance
+
+The `glean_ad()` function is also relatively resilient to the use of dates or places that are not in AREAdata:
+
+```{r glean_missing}
+ad_df |> glean_ad(
+  targetdate = "2023-12-30",
+  enddate = "2024-01-02",
+  places = c("Atlantis", "Latvia", "United Kingdom")
+)
+```
+
+## Associating AREAdata climatic variables with other data
+
+On top of providing a download interface for AREAdata, `ohvbd` provides tools for easing the process of associating your own data with data from AREAdata.
+
+This is performed through the use of the `assoc_ad()` function.
+
+For example, let's imagine we have some data and their associate locations:
+
+```{r}
+  lonlatdf <- data.frame(
+    Country = c("UK", "DE", "US", "ES", "IT", "BG", "US"),
+    Latitude = c(
+      53.813727033336384, 50.94133730102917, 41.502614374776414, 37.09584576240546,
+      46.190816816324634, 43.40408987260468, 34.02921305111613
+    ),
+    Longitude = c(
+      -1.5631510640531983, 6.95792487354786, -73.96228644647785,
+      -2.0967211553577694, 11.135228310071971, 28.148385835241964,
+      -84.36091597146886
+    ),
+    count = c(6, 36, 340, 202, 802, 541, 325)
+  )
+
+lonlatdf
+```
+
+If we know that we collected samples between the 4th and 5th of August 2021, we can associate the temperature values from these regions on these days at a given spatial scale.
+
+Let's do this at the country scale:
+
+```{r}
+areadata <- fetch_ad(metric="temp", gid=0, use_cache=TRUE)
+ad_extract_working <- assoc_ad(lonlatdf, areadata,
+                                    targetdate = c("2021-08-04"), enddate=c("2021-08-06"),
+                                    gid=0, lonlat_names = c("Longitude", "Latitude"))
+# Suppress lonlat just to make the output easier to read
+ad_extract_working |> dplyr::select(!c("Longitude", "Latitude"))
+```
+
+If we prefer a finer resolution (e.g. county-level), we could change the `gid` argument to a higher number (indicating a finer scale, up to `2`):
+
+```{r}
+areadata_gid2 <- fetch_ad(metric="temp", gid=2, use_cache=TRUE)
+ad_extract_working_gid2 <- assoc_ad(lonlatdf, areadata_gid2,
+                                    targetdate = c("2021-08-04"), enddate=c("2021-08-06"),
+                                    gid=2, lonlat_names = c("Longitude", "Latitude"))
+ad_extract_working_gid2 |> dplyr::select(!c("Longitude", "Latitude"))
+```
+
+We can see here that by using a finer spatial scale, the two entries from the US now have different associated temperatures.
+
+## Managing the AREAdata cache
+
+Interacting with AREAdata requires the caching of a significant amount of data.
+
+This is generally managed by `ohvbd` itself, and in most cases you should not need to worry about it.
+
+However if you want to free up some space, use guaranteed new data, or see what data `ohvbd` has currently stored on your computer, you have a few options available to you.
+
+### `refresh_cache` for `fetch_ad()`
+
+The `fetch_ad()` function has an argument called `refresh_cache`. If this is set to `TRUE`, this will force a refresh of the cache at download time (and suppress loading from said cache):
+
+```{r}
+test_ad <- fetch_ad("temp", gid = 0)
+attr(test_ad, "writetime")
+```
+
+```{r}
+test_ad <- fetch_ad("temp", gid = 0, refresh_cache = TRUE)
+attr(test_ad, "writetime")
+```
+
+### Cache management tools
+
+Alternatively you can use the provided tools `list_ohvbd_cache()` and `clean_ohvbd_cache()` to explore and delete files within the ohvbd cache:
+
+```{r eval=FALSE, echo=TRUE}
+list_ohvbd_cache()
+```
+
+```
+── Cached files ────────────────────────
+Cache location: ../cache/R/ohvbd
+
+── <root>: 0 files ──
+
+none
+
+── adcache: 3 files ──
+
+• relhumid-1.rda
+• temp-0.rda
+• temp-2.rda
+
+── gadmcache: 6 files ──
+
+• gadm-counties.gpkg
+• gadm-countries.gpkg
+• gadm-states.gpkg
+
+── vecdyn: 1 file ──
+
+• vd_meta_table.rds
+```
+
+You can filter this by subdirectory, so let's just look at the data downloaded from AREAdata (in `adcache`):
+
+```{r eval=FALSE, echo=TRUE}
+list_ohvbd_cache(subdir = "adcache")
+```
+
+```
+── Cached files ────────────────────────
+Cache location: ../cache/R/ohvbd
+
+── adcache: 3 files ────────────────────
+
+• relhumid-1.rda
+• temp-0.rda
+• temp-2.rda
+```
+
+If we wished to delete these files, we could simply run the following:
+
+```{r eval=FALSE, echo=TRUE}
+clean_ohvbd_cache(subdir = "adcache")
+```
+
+```
+── Cached files  ────────────────────────
+Cache location: ../cache/R/ohvbd
+
+── adcache: 3 files ──
+
+• relhumid-1.rda
+• temp-0.rda
+• temp-2.rda
+
+! This will permanently delete files from adcache
+ℹ Are you sure? [y/N]
+>> y
+
+ℹ Clearing files from ../cache/R/ohvbd/adcache
+✔ Removed 3 files
+```
+
+```{r tot_time, include=FALSE}
+tot_time <- lubridate::as.duration(lubridate::now() - runstart)
+```
+
+<span style="opacity: 0.1;font-size: small;">Built in `r tot_time`s</span>

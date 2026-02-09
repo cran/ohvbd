@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Sourcing climatic data from AREAdata</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Sourcing climatic data from AREAdata</h1>
+
+
+
+<div id="introduction" class="section level2">
+<h2>Introduction</h2>
+<p>Often when presented with a set of population dynamic data, we may
+wish to investigate the abiotic conditions such as temperature or
+humidity that these dynamics occurred under.</p>
+<p>Ideally this sort of data would have been collected at the same time
+as the dynamics data. However with data collected for one project and
+then repurposed for another, this is often not possible.</p>
+<p>In such scenarios it is possible to link the location of the data
+with other measurements of abiotic variables in the area.</p>
+<p>These can be retrieved from raster files provided by projects such as
+the ERA5 data store from the Copernicus project, however often this is a
+large amount of data for a small number of datapoints.</p>
+</div>
+<div id="areadata" class="section level2">
+<h2>AREAdata</h2>
+<p>An alternative method for gathering this data is through the AREAdata
+project, which provides historical and forecast data aggregated at
+different spatial scales.</p>
+<div id="setting-up-the-cache" class="section level3">
+<h3>Setting up the cache</h3>
+<p>The downloads for AREAdata are generally quite large, but rarely
+updated. As such it’s worthwhile keeping these files around if you’ll
+use them regularly.</p>
+<p>To do this let’s run a command to set up a local cache.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(ohvbd)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">set_default_ohvbd_cache</span>()</span></code></pre></div>
+<p>Now you’ve done this, your cached data will not be deleted when you
+close R (though you must run this command once per session).</p>
+<p>When you run this on your own computer, you will receive a message
+giving instructions on how to permanently set this using your <a href="https://docs.posit.co/ide/user/ide/guide/environments/r/managing-r.html#rprofile">.Rprofile</a>
+file.</p>
+</div>
+<div id="data" class="section level3">
+<h3>Data</h3>
+<p>Now you have set up your cache, let’s take a look at the format of
+data retrieved from AREAdata (we will deconstruct this command properly
+in a bit):</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>ad_df <span class="ot">&lt;-</span> <span class="fu">fetch_ad</span>(<span class="at">metric =</span> <span class="st">&quot;temp&quot;</span>, <span class="at">gid =</span> <span class="dv">0</span>, <span class="at">use_cache =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co"># Display only a brief summary of the data</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="fu">summary</span>(ad_df)</span></code></pre></div>
+<pre><code>## &lt;ohvbd.ad.matrix&gt;
+## Areadata matrix for temp at gid level 0 .
+## Cached: FALSE 
+## Dates: 2020-01-01 -&gt; 2025-12-31 (2192)
+## Locations: 256</code></pre>
+<p>So that is quite a lot of data! Way too much to print here, given
+that it’s 561152 entries, however if you want to print all the data
+rather than just a summary, you can use the print command:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">print</span>(ad_df)</span></code></pre></div>
+<p>AREAdata outputs are formatted as matrices. Here the rows correspond
+to locations (identified by GADM codes):</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">rownames</span>(ad_df))</span></code></pre></div>
+<pre><code>## [1] &quot;Aruba&quot;       &quot;Afghanistan&quot; &quot;Angola&quot;      &quot;Anguilla&quot;    &quot;Åland&quot;      
+## [6] &quot;Albania&quot;</code></pre>
+<p>Meanwhile the column names correspond to the day that the data refers
+to:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">colnames</span>(ad_df))</span></code></pre></div>
+<pre><code>## [1] &quot;2020-01-01&quot; &quot;2020-01-02&quot; &quot;2020-01-03&quot; &quot;2020-01-04&quot; &quot;2020-01-05&quot;
+## [6] &quot;2020-01-06&quot;</code></pre>
+<p>So the value at <code>ad_df[&quot;Angola&quot;, &quot;2020-01-01&quot;]</code>
+corresponds to the value of the metric (in this case temperature) in
+Angola on 2020-01-01:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>ad_df[<span class="st">&quot;Angola&quot;</span>, <span class="st">&quot;2020-01-01&quot;</span>]</span></code></pre></div>
+<pre><code>## [1] 29.33611</code></pre>
+</div>
+</div>
+<div id="deconstructing-fetch_ad" class="section level2">
+<h2>Deconstructing <code>fetch_ad()</code></h2>
+<p>That call above to <code>fetch_ad()</code> used some slightly odd
+parameters, so let’s break that down a bit.</p>
+<p>The arguments we provided were</p>
+<ol style="list-style-type: decimal">
+<li>metric = “temp”</li>
+<li>gid = 0</li>
+<li>use_cache = TRUE</li>
+<li>cache_location = cachepath</li>
+</ol>
+<div id="metric" class="section level3">
+<h3><code>metric</code></h3>
+<p>The metric argument tells <code>fetch_ad()</code> what type of data
+it should retrieve from AREAdata.</p>
+<p>There are many valid options for this including temperature and
+humidity. (See <a href="https://pearselab.github.io/areadata/download-links/">AREAdata</a>
+or run <code>?fetch_ad()</code> in the R console for a full list).</p>
+</div>
+<div id="gid" class="section level3">
+<h3><code>gid</code></h3>
+<p>The gid argument tells <code>fetch_ad()</code> the spatial scale to
+download (with higher numbers corresponding to finer scales, at the cost
+of larger download sizes).</p>
+</div>
+<div id="use_cache-and-cache_location" class="section level3">
+<h3><code>use_cache</code> and <code>cache_location</code></h3>
+<p>As the AREAdata files are large and monolithic, it is often
+advantageous to download data at an given spatial scale only once.</p>
+<p>We can do this by caching the files and retrieving them as needed.
+Whilst you could do this manually, <code>ohvbd</code> already has the
+functionality to perform this behind the scenes.</p>
+<p>If we set <code>use_cache = TRUE</code> then instead of downloading
+from the repository immediately, <code>ohvbd</code> will first try to
+load any cached version that may be present.</p>
+<p>Typically, the cache location is a folder in your user directory,
+obtained from <code>tools::R_user_dir()</code>. However, if you want to
+overwrite it (such as if you want to share the cache between different
+scripts) you can provide an alternative path to save data to.</p>
+</div>
+<div id="example" class="section level3">
+<h3>Example</h3>
+<p>So given the above, let’s construct another function call to download
+relative humidity data at the province level (gid 1), caching in the
+same folder.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>temp_gid1<span class="ot">&lt;-</span> <span class="fu">fetch_ad</span>(<span class="at">metric =</span> <span class="st">&quot;relhumid&quot;</span>, <span class="at">gid =</span> <span class="dv">1</span>, <span class="at">use_cache =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+</div>
+</div>
+<div id="extracting-specific-data" class="section level2">
+<h2>Extracting specific data</h2>
+<p>Extracting data from this matrix can be fiddly, but luckily
+<code>ohvbd</code> also provides a function to aid in that:
+<code>glean_ad()</code>.</p>
+<p>So let’s again try to extract the same data as previously, the
+temperature in Angola on 2020-01-01:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>ad_df <span class="sc">|&gt;</span> <span class="fu">glean_ad</span>(<span class="at">targetdate =</span> <span class="st">&quot;2020-01-01&quot;</span>, <span class="at">places =</span> <span class="st">&quot;Angola&quot;</span>)</span></code></pre></div>
+<pre><code>## &lt;ohvbd.ad.matrix&gt;
+## Areadata matrix for temp at gid level 0 .
+## Cached: FALSE 
+## Dates: 2020-01-01 -&gt; 2020-01-01 (1)
+## Locations: 1 
+## Data:
+##        2020-01-01
+## Angola   29.33611
+## attr(,&quot;metric&quot;)
+## [1] &quot;temp&quot;
+## attr(,&quot;gid&quot;)
+## [1] 0
+## attr(,&quot;cached&quot;)
+## [1] FALSE
+## attr(,&quot;db&quot;)
+## [1] &quot;ad&quot;
+## attr(,&quot;writetime&quot;)
+## [1] &quot;2026-02-05 15:31:57 GMT&quot;
+## attr(,&quot;class&quot;)
+## [1] &quot;ohvbd.ad.matrix&quot; &quot;matrix&quot;          &quot;array&quot;</code></pre>
+<p><em>Note: ignore the <code>attr</code> part of the output, this data
+just allows <code>ohvbd</code> to ensure consistency between its
+functions.</em></p>
+<p>Wonderful! But what if we want a range of dates, or many places? What
+if the dates fall outside the dates that we have data for, or the places
+are not actually present in the data?</p>
+<p>This is where <code>glean_ad()</code> really shines.</p>
+<div id="dates-and-date-ranges" class="section level3">
+<h3>Dates and date ranges</h3>
+<p>Let’s first look at the flexibility of the date arguments to
+<code>glean_ad()</code>.</p>
+<p>If we (for example) want not just one day, we can specify either a
+vector of dates, or a less exact date as <code>targetdate</code></p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>ad_df <span class="sc">|&gt;</span> <span class="fu">glean_ad</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  <span class="at">targetdate =</span> <span class="fu">c</span>(<span class="st">&quot;2020-01-01&quot;</span>, <span class="st">&quot;2020-01-02&quot;</span>, <span class="st">&quot;2020-01-05&quot;</span>),</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="at">places =</span> <span class="st">&quot;Angola&quot;</span></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>)</span></code></pre></div>
+<pre><code>## &lt;ohvbd.ad.matrix&gt;
+## Areadata matrix for temp at gid level 0 .
+## Cached: FALSE 
+## Dates: 2020-01-01 -&gt; 2020-01-05 (3)
+## Locations: 1 
+## Data:
+##        2020-01-01 2020-01-02 2020-01-05
+## Angola   29.33611   28.77514   28.13407
+## attr(,&quot;metric&quot;)
+## [1] &quot;temp&quot;
+## attr(,&quot;gid&quot;)
+## [1] 0
+## attr(,&quot;cached&quot;)
+## [1] FALSE
+## attr(,&quot;db&quot;)
+## [1] &quot;ad&quot;
+## attr(,&quot;writetime&quot;)
+## [1] &quot;2026-02-05 15:31:57 GMT&quot;
+## attr(,&quot;class&quot;)
+## [1] &quot;ohvbd.ad.matrix&quot; &quot;matrix&quot;          &quot;array&quot;</code></pre>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>ad_df <span class="sc">|&gt;</span> <span class="fu">glean_ad</span>(<span class="at">targetdate =</span> <span class="st">&quot;2020-01&quot;</span>, <span class="at">places =</span> <span class="st">&quot;Angola&quot;</span>)</span></code></pre></div>
+<pre><code>## &lt;ohvbd.ad.matrix&gt;
+## Areadata matrix for temp at gid level 0 .
+## Cached: FALSE 
+## Dates: 2020-01-01 -&gt; 2020-01-31 (31)
+## Locations: 1 
+## Data:
+##        2020-01-01 2020-01-02 2020-01-03 2020-01-04 2020-01-05 2020-01-06
+## Angola   29.33611   28.77514   28.88312    27.4325   28.13407   28.64046
+##        2020-01-07 2020-01-08 2020-01-09 2020-01-10 2020-01-11 2020-01-12
+## Angola   28.09983   28.40937   28.71222   27.21757   26.85815   28.92744
+##        2020-01-13 2020-01-14 2020-01-15 2020-01-16 2020-01-17 2020-01-18
+## Angola    29.5375   28.88849   28.81174   29.81402   29.89741    29.5939
+##        2020-01-19 2020-01-20 2020-01-21 2020-01-22 2020-01-23 2020-01-24
+## Angola   29.87222   30.28832   30.18386   29.98904   29.97556   29.63855
+##        2020-01-25 2020-01-26 2020-01-27 2020-01-28 2020-01-29 2020-01-30
+## Angola   29.53917   29.00056   28.81855   29.47186   28.44818   28.64745
+##        2020-01-31
+## Angola   28.34594
+## attr(,&quot;metric&quot;)
+## [1] &quot;temp&quot;
+## attr(,&quot;gid&quot;)
+## [1] 0
+## attr(,&quot;cached&quot;)
+## [1] FALSE
+## attr(,&quot;db&quot;)
+## [1] &quot;ad&quot;
+## attr(,&quot;writetime&quot;)
+## [1] &quot;2026-02-05 15:31:57 GMT&quot;
+## attr(,&quot;class&quot;)
+## [1] &quot;ohvbd.ad.matrix&quot; &quot;matrix&quot;          &quot;array&quot;</code></pre>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="co"># 366 days of data return as 2020 is a leap year</span></span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="fu">length</span>(ad_df <span class="sc">|&gt;</span> <span class="fu">glean_ad</span>(<span class="at">targetdate =</span> <span class="st">&quot;2020&quot;</span>, <span class="at">places =</span> <span class="st">&quot;Angola&quot;</span>))</span></code></pre></div>
+<pre><code>## [1] 366</code></pre>
+<p>If we would instead like to specify a date range, we can add the
+argument <code>enddate</code>.</p>
+<p><em>Note: the end date is defined <strong>exclusively</strong>,
+meaning that any date before it (and on or after the target date) is
+considered to be “in”.</em></p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>ad_df <span class="sc">|&gt;</span> <span class="fu">glean_ad</span>(</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>  <span class="at">targetdate =</span> <span class="st">&quot;2020-01-01&quot;</span>,</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>  <span class="at">enddate =</span> <span class="st">&quot;2020-01-04&quot;</span>,</span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>  <span class="at">places =</span> <span class="st">&quot;Angola&quot;</span></span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a>)</span></code></pre></div>
+<pre><code>## &lt;ohvbd.ad.matrix&gt;
+## Areadata matrix for temp at gid level 0 .
+## Cached: FALSE 
+## Dates: 2020-01-01 -&gt; 2020-01-03 (3)
+## Locations: 1 
+## Data:
+##        2020-01-01 2020-01-02 2020-01-03
+## Angola   29.33611   28.77514   28.88312
+## attr(,&quot;metric&quot;)
+## [1] &quot;temp&quot;
+## attr(,&quot;gid&quot;)
+## [1] 0
+## attr(,&quot;cached&quot;)
+## [1] FALSE
+## attr(,&quot;db&quot;)
+## [1] &quot;ad&quot;
+## attr(,&quot;writetime&quot;)
+## [1] &quot;2026-02-05 15:31:57 GMT&quot;
+## attr(,&quot;class&quot;)
+## [1] &quot;ohvbd.ad.matrix&quot; &quot;matrix&quot;          &quot;array&quot;</code></pre>
+</div>
+<div id="places" class="section level3">
+<h3>Places</h3>
+<p>Multiple places to extract data for can also be provided as a vector
+of places:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>ad_df <span class="sc">|&gt;</span> <span class="fu">glean_ad</span>(</span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>  <span class="at">targetdate =</span> <span class="st">&quot;2020-01-01&quot;</span>,</span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a>  <span class="at">places =</span> <span class="fu">c</span>(<span class="st">&quot;Angola&quot;</span>, <span class="st">&quot;Latvia&quot;</span>, <span class="st">&quot;United Kingdom&quot;</span>)</span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a>)</span></code></pre></div>
+<pre><code>## &lt;ohvbd.ad.matrix&gt;
+## Areadata matrix for temp at gid level 0 .
+## Cached: FALSE 
+## Dates: 2020-01-01 -&gt; 2020-01-01 (1)
+## Locations: 3 
+## Data:
+##                2020-01-01
+## Angola          29.336107
+## Latvia           1.765062
+## United_Kingdom   5.113141
+## attr(,&quot;metric&quot;)
+## [1] &quot;temp&quot;
+## attr(,&quot;gid&quot;)
+## [1] 0
+## attr(,&quot;cached&quot;)
+## [1] FALSE
+## attr(,&quot;db&quot;)
+## [1] &quot;ad&quot;
+## attr(,&quot;writetime&quot;)
+## [1] &quot;2026-02-05 15:31:57 GMT&quot;
+## attr(,&quot;class&quot;)
+## [1] &quot;ohvbd.ad.matrix&quot; &quot;matrix&quot;          &quot;array&quot;</code></pre>
+<p>This can be combined with the date filters above to create a more
+restrictive extraction:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a>ad_df <span class="sc">|&gt;</span> <span class="fu">glean_ad</span>(</span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>  <span class="at">targetdate =</span> <span class="st">&quot;2020-01-01&quot;</span>,</span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a>  <span class="at">enddate =</span> <span class="st">&quot;2020-01-04&quot;</span>,</span>
+<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a>  <span class="at">places =</span> <span class="fu">c</span>(<span class="st">&quot;Angola&quot;</span>, <span class="st">&quot;Latvia&quot;</span>, <span class="st">&quot;United Kingdom&quot;</span>)</span>
+<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a>)</span></code></pre></div>
+<pre><code>## &lt;ohvbd.ad.matrix&gt;
+## Areadata matrix for temp at gid level 0 .
+## Cached: FALSE 
+## Dates: 2020-01-01 -&gt; 2020-01-03 (3)
+## Locations: 3 
+## Data:
+##                2020-01-01 2020-01-02 2020-01-03
+## Angola          29.336107  28.775145  28.883123
+## Latvia           1.765062   3.268600   2.733880
+## United_Kingdom   5.113141   8.206171   6.198989
+## attr(,&quot;metric&quot;)
+## [1] &quot;temp&quot;
+## attr(,&quot;gid&quot;)
+## [1] 0
+## attr(,&quot;cached&quot;)
+## [1] FALSE
+## attr(,&quot;db&quot;)
+## [1] &quot;ad&quot;
+## attr(,&quot;writetime&quot;)
+## [1] &quot;2026-02-05 15:31:57 GMT&quot;
+## attr(,&quot;class&quot;)
+## [1] &quot;ohvbd.ad.matrix&quot; &quot;matrix&quot;          &quot;array&quot;</code></pre>
+</div>
+<div id="resiliance" class="section level3">
+<h3>Resiliance</h3>
+<p>The <code>glean_ad()</code> function is also relatively resilient to
+the use of dates or places that are not in AREAdata:</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a>ad_df <span class="sc">|&gt;</span> <span class="fu">glean_ad</span>(</span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a>  <span class="at">targetdate =</span> <span class="st">&quot;2023-12-30&quot;</span>,</span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a>  <span class="at">enddate =</span> <span class="st">&quot;2024-01-02&quot;</span>,</span>
+<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a>  <span class="at">places =</span> <span class="fu">c</span>(<span class="st">&quot;Atlantis&quot;</span>, <span class="st">&quot;Latvia&quot;</span>, <span class="st">&quot;United Kingdom&quot;</span>)</span>
+<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a>)</span></code></pre></div>
+<pre><code>## &lt;ohvbd.ad.matrix&gt;
+## Areadata matrix for temp at gid level 0 .
+## Cached: FALSE 
+## Dates: 2023-12-30 -&gt; 2024-01-01 (3)
+## Locations: 2 
+## Data:
+##                2023-12-30 2023-12-31 2024-01-01
+## United_Kingdom   7.007509   7.715774   7.124182
+## Latvia           4.098629  -2.789258  -7.665634
+## attr(,&quot;metric&quot;)
+## [1] &quot;temp&quot;
+## attr(,&quot;gid&quot;)
+## [1] 0
+## attr(,&quot;cached&quot;)
+## [1] FALSE
+## attr(,&quot;db&quot;)
+## [1] &quot;ad&quot;
+## attr(,&quot;writetime&quot;)
+## [1] &quot;2026-02-05 15:31:57 GMT&quot;
+## attr(,&quot;class&quot;)
+## [1] &quot;ohvbd.ad.matrix&quot; &quot;matrix&quot;          &quot;array&quot;</code></pre>
+</div>
+</div>
+<div id="associating-areadata-climatic-variables-with-other-data" class="section level2">
+<h2>Associating AREAdata climatic variables with other data</h2>
+<p>On top of providing a download interface for AREAdata,
+<code>ohvbd</code> provides tools for easing the process of associating
+your own data with data from AREAdata.</p>
+<p>This is performed through the use of the <code>assoc_ad()</code>
+function.</p>
+<p>For example, let’s imagine we have some data and their associate
+locations:</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a>  lonlatdf <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a>    <span class="at">Country =</span> <span class="fu">c</span>(<span class="st">&quot;UK&quot;</span>, <span class="st">&quot;DE&quot;</span>, <span class="st">&quot;US&quot;</span>, <span class="st">&quot;ES&quot;</span>, <span class="st">&quot;IT&quot;</span>, <span class="st">&quot;BG&quot;</span>, <span class="st">&quot;US&quot;</span>),</span>
+<span id="cb28-3"><a href="#cb28-3" tabindex="-1"></a>    <span class="at">Latitude =</span> <span class="fu">c</span>(</span>
+<span id="cb28-4"><a href="#cb28-4" tabindex="-1"></a>      <span class="fl">53.813727033336384</span>, <span class="fl">50.94133730102917</span>, <span class="fl">41.502614374776414</span>, <span class="fl">37.09584576240546</span>,</span>
+<span id="cb28-5"><a href="#cb28-5" tabindex="-1"></a>      <span class="fl">46.190816816324634</span>, <span class="fl">43.40408987260468</span>, <span class="fl">34.02921305111613</span></span>
+<span id="cb28-6"><a href="#cb28-6" tabindex="-1"></a>    ),</span>
+<span id="cb28-7"><a href="#cb28-7" tabindex="-1"></a>    <span class="at">Longitude =</span> <span class="fu">c</span>(</span>
+<span id="cb28-8"><a href="#cb28-8" tabindex="-1"></a>      <span class="sc">-</span><span class="fl">1.5631510640531983</span>, <span class="fl">6.95792487354786</span>, <span class="sc">-</span><span class="fl">73.96228644647785</span>,</span>
+<span id="cb28-9"><a href="#cb28-9" tabindex="-1"></a>      <span class="sc">-</span><span class="fl">2.0967211553577694</span>, <span class="fl">11.135228310071971</span>, <span class="fl">28.148385835241964</span>,</span>
+<span id="cb28-10"><a href="#cb28-10" tabindex="-1"></a>      <span class="sc">-</span><span class="fl">84.36091597146886</span></span>
+<span id="cb28-11"><a href="#cb28-11" tabindex="-1"></a>    ),</span>
+<span id="cb28-12"><a href="#cb28-12" tabindex="-1"></a>    <span class="at">count =</span> <span class="fu">c</span>(<span class="dv">6</span>, <span class="dv">36</span>, <span class="dv">340</span>, <span class="dv">202</span>, <span class="dv">802</span>, <span class="dv">541</span>, <span class="dv">325</span>)</span>
+<span id="cb28-13"><a href="#cb28-13" tabindex="-1"></a>  )</span>
+<span id="cb28-14"><a href="#cb28-14" tabindex="-1"></a></span>
+<span id="cb28-15"><a href="#cb28-15" tabindex="-1"></a>lonlatdf</span></code></pre></div>
+<pre><code>##   Country Latitude  Longitude count
+## 1      UK 53.81373  -1.563151     6
+## 2      DE 50.94134   6.957925    36
+## 3      US 41.50261 -73.962286   340
+## 4      ES 37.09585  -2.096721   202
+## 5      IT 46.19082  11.135228   802
+## 6      BG 43.40409  28.148386   541
+## 7      US 34.02921 -84.360916   325</code></pre>
+<p>If we know that we collected samples between the 4th and 5th of
+August 2021, we can associate the temperature values from these regions
+on these days at a given spatial scale.</p>
+<p>Let’s do this at the country scale:</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a>areadata <span class="ot">&lt;-</span> <span class="fu">fetch_ad</span>(<span class="at">metric=</span><span class="st">&quot;temp&quot;</span>, <span class="at">gid=</span><span class="dv">0</span>, <span class="at">use_cache=</span><span class="cn">TRUE</span>)</span>
+<span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a>ad_extract_working <span class="ot">&lt;-</span> <span class="fu">assoc_ad</span>(lonlatdf, areadata,</span>
+<span id="cb30-3"><a href="#cb30-3" tabindex="-1"></a>                                    <span class="at">targetdate =</span> <span class="fu">c</span>(<span class="st">&quot;2021-08-04&quot;</span>), <span class="at">enddate=</span><span class="fu">c</span>(<span class="st">&quot;2021-08-06&quot;</span>),</span>
+<span id="cb30-4"><a href="#cb30-4" tabindex="-1"></a>                                    <span class="at">gid=</span><span class="dv">0</span>, <span class="at">lonlat_names =</span> <span class="fu">c</span>(<span class="st">&quot;Longitude&quot;</span>, <span class="st">&quot;Latitude&quot;</span>))</span>
+<span id="cb30-5"><a href="#cb30-5" tabindex="-1"></a><span class="co"># Suppress lonlat just to make the output easier to read</span></span>
+<span id="cb30-6"><a href="#cb30-6" tabindex="-1"></a>ad_extract_working <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">select</span>(<span class="sc">!</span><span class="fu">c</span>(<span class="st">&quot;Longitude&quot;</span>, <span class="st">&quot;Latitude&quot;</span>))</span></code></pre></div>
+<pre><code>##   Country count temp_2021.08.04 temp_2021.08.05
+## 1      UK     6        15.98993        16.09847
+## 2      DE    36        17.17353        18.25541
+## 3      US   340        26.12418        26.02746
+## 4      ES   202        26.00963        27.42062
+## 5      IT   802        26.21531        24.99068
+## 6      BG   541        29.31433        31.18788
+## 7      US   325        26.12418        26.02746</code></pre>
+<p>If we prefer a finer resolution (e.g. county-level), we could change
+the <code>gid</code> argument to a higher number (indicating a finer
+scale, up to <code>2</code>):</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a>areadata_gid2 <span class="ot">&lt;-</span> <span class="fu">fetch_ad</span>(<span class="at">metric=</span><span class="st">&quot;temp&quot;</span>, <span class="at">gid=</span><span class="dv">2</span>, <span class="at">use_cache=</span><span class="cn">TRUE</span>)</span>
+<span id="cb32-2"><a href="#cb32-2" tabindex="-1"></a>ad_extract_working_gid2 <span class="ot">&lt;-</span> <span class="fu">assoc_ad</span>(lonlatdf, areadata_gid2,</span>
+<span id="cb32-3"><a href="#cb32-3" tabindex="-1"></a>                                    <span class="at">targetdate =</span> <span class="fu">c</span>(<span class="st">&quot;2021-08-04&quot;</span>), <span class="at">enddate=</span><span class="fu">c</span>(<span class="st">&quot;2021-08-06&quot;</span>),</span>
+<span id="cb32-4"><a href="#cb32-4" tabindex="-1"></a>                                    <span class="at">gid=</span><span class="dv">2</span>, <span class="at">lonlat_names =</span> <span class="fu">c</span>(<span class="st">&quot;Longitude&quot;</span>, <span class="st">&quot;Latitude&quot;</span>))</span>
+<span id="cb32-5"><a href="#cb32-5" tabindex="-1"></a>ad_extract_working_gid2 <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">select</span>(<span class="sc">!</span><span class="fu">c</span>(<span class="st">&quot;Longitude&quot;</span>, <span class="st">&quot;Latitude&quot;</span>))</span></code></pre></div>
+<pre><code>##   Country count temp_2021.08.04 temp_2021.08.05
+## 1      UK     6        16.35346        16.46636
+## 2      DE    36        16.62339        18.94270
+## 3      US   340        20.59405        20.87954
+## 4      ES   202        29.42114        31.26401
+## 5      IT   802        20.82837        23.16447
+## 6      BG   541        25.01201        25.38486
+## 7      US   325        23.69151        24.70063</code></pre>
+<p>We can see here that by using a finer spatial scale, the two entries
+from the US now have different associated temperatures.</p>
+</div>
+<div id="managing-the-areadata-cache" class="section level2">
+<h2>Managing the AREAdata cache</h2>
+<p>Interacting with AREAdata requires the caching of a significant
+amount of data.</p>
+<p>This is generally managed by <code>ohvbd</code> itself, and in most
+cases you should not need to worry about it.</p>
+<p>However if you want to free up some space, use guaranteed new data,
+or see what data <code>ohvbd</code> has currently stored on your
+computer, you have a few options available to you.</p>
+<div id="refresh_cache-for-fetch_ad" class="section level3">
+<h3><code>refresh_cache</code> for <code>fetch_ad()</code></h3>
+<p>The <code>fetch_ad()</code> function has an argument called
+<code>refresh_cache</code>. If this is set to <code>TRUE</code>, this
+will force a refresh of the cache at download time (and suppress loading
+from said cache):</p>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a>test_ad <span class="ot">&lt;-</span> <span class="fu">fetch_ad</span>(<span class="st">&quot;temp&quot;</span>, <span class="at">gid =</span> <span class="dv">0</span>)</span>
+<span id="cb34-2"><a href="#cb34-2" tabindex="-1"></a><span class="fu">attr</span>(test_ad, <span class="st">&quot;writetime&quot;</span>)</span></code></pre></div>
+<pre><code>## [1] &quot;2026-02-05 15:31:57 GMT&quot;</code></pre>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" tabindex="-1"></a>test_ad <span class="ot">&lt;-</span> <span class="fu">fetch_ad</span>(<span class="st">&quot;temp&quot;</span>, <span class="at">gid =</span> <span class="dv">0</span>, <span class="at">refresh_cache =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb36-2"><a href="#cb36-2" tabindex="-1"></a><span class="fu">attr</span>(test_ad, <span class="st">&quot;writetime&quot;</span>)</span></code></pre></div>
+<pre><code>## [1] &quot;2026-02-05 15:32:46 GMT&quot;</code></pre>
+</div>
+<div id="cache-management-tools" class="section level3">
+<h3>Cache management tools</h3>
+<p>Alternatively you can use the provided tools
+<code>list_ohvbd_cache()</code> and <code>clean_ohvbd_cache()</code> to
+explore and delete files within the ohvbd cache:</p>
+<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" tabindex="-1"></a><span class="fu">list_ohvbd_cache</span>()</span></code></pre></div>
+<pre><code>── Cached files ────────────────────────
+Cache location: ../cache/R/ohvbd
+
+── &lt;root&gt;: 0 files ──
+
+none
+
+── adcache: 3 files ──
+
+• relhumid-1.rda
+• temp-0.rda
+• temp-2.rda
+
+── gadmcache: 6 files ──
+
+• gadm-counties.gpkg
+• gadm-countries.gpkg
+• gadm-states.gpkg
+
+── vecdyn: 1 file ──
+
+• vd_meta_table.rds</code></pre>
+<p>You can filter this by subdirectory, so let’s just look at the data
+downloaded from AREAdata (in <code>adcache</code>):</p>
+<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" tabindex="-1"></a><span class="fu">list_ohvbd_cache</span>(<span class="at">subdir =</span> <span class="st">&quot;adcache&quot;</span>)</span></code></pre></div>
+<pre><code>── Cached files ────────────────────────
+Cache location: ../cache/R/ohvbd
+
+── adcache: 3 files ────────────────────
+
+• relhumid-1.rda
+• temp-0.rda
+• temp-2.rda</code></pre>
+<p>If we wished to delete these files, we could simply run the
+following:</p>
+<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" tabindex="-1"></a><span class="fu">clean_ohvbd_cache</span>(<span class="at">subdir =</span> <span class="st">&quot;adcache&quot;</span>)</span></code></pre></div>
+<pre><code>── Cached files  ────────────────────────
+Cache location: ../cache/R/ohvbd
+
+── adcache: 3 files ──
+
+• relhumid-1.rda
+• temp-0.rda
+• temp-2.rda
+
+! This will permanently delete files from adcache
+ℹ Are you sure? [y/N]
+&gt;&gt; y
+
+ℹ Clearing files from ../cache/R/ohvbd/adcache
+✔ Removed 3 files</code></pre>
+<p><span style="opacity: 0.1;font-size: small;">Built in
+50.4761159s</span></p>
+</div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

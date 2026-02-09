@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Retrieving data from VectorByte</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Retrieving data from VectorByte</h1>
+
+
+
+<div id="introduction" class="section level2">
+<h2>Introduction</h2>
+<p>The ohvbd package allows you to retrieve data from many different
+databases directly.</p>
+<p>Currently these databases include the <a href="https://vectorbyte.crc.nd.edu/vectraits-explorer">VecTraits</a>
+and <a href="https://vectorbyte.crc.nd.edu/vecdyn-datasets">VecDyn</a>
+projects from <a href="https://www.vectorbyte.org/">VectorByte</a>, and
+<a href="https://www.gbif.org">GBIF</a>.</p>
+<p>Let’s imagine you wanted to figure out where there is trait data for
+a particular vector species - <em>Aedes aegypti</em>, for example.
+Here’s how you’d use <code>ohvbd</code> to do that:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">search_hub</span>(<span class="st">&quot;Aedes aegypti&quot;</span>, <span class="st">&quot;vt&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>  <span class="fu">fetch</span>() <span class="sc">|&gt;</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>  <span class="fu">glean</span>(</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>    <span class="at">cols =</span> <span class="fu">c</span>(<span class="st">&quot;Interactor1Genus&quot;</span>, <span class="st">&quot;Interactor1Species&quot;</span>, <span class="st">&quot;Latitude&quot;</span>, <span class="st">&quot;Longitude&quot;</span>),</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>    <span class="at">returnunique =</span> <span class="cn">TRUE</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>  )</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>df</span></code></pre></div>
+<p>Great, lovely. But now… what does that all mean? And how can you
+build up your own data request? Read on to find out…</p>
+</div>
+<div id="a-note-before-we-begin" class="section level2">
+<h2>A note before we begin</h2>
+<p>For users who are familiar with base R pipes (<code>|&gt;</code>),
+this approach is generally usable in ohvbd as well.</p>
+<p>For users who are not familiar, pipes take the output of one command
+and feed it forward to the next command as the first argument:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Find mean of a vector normally</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="fu">mean</span>(x)</span></code></pre></div>
+<pre><code>## [1] 2</code></pre>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Find mean of a vector using pipes</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>) <span class="sc">|&gt;</span> <span class="fu">mean</span>()</span></code></pre></div>
+<pre><code>## [1] 2</code></pre>
+<p>For the rest of this vignette we will be using a piped-style
+approach.</p>
+</div>
+<div id="setting-up-the-cache" class="section level2">
+<h2>Setting up the cache</h2>
+<p>Some supporting downloads such as those from AREAdata are large, but
+rarely updated. As such it’s worthwhile keeping these files around if
+you’ll use them regularly.</p>
+<p>To do this let’s run a command to set up a local cache.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">library</span>(ohvbd)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">set_default_ohvbd_cache</span>()</span></code></pre></div>
+<p>Now you’ve done this, your cached data will not be deleted when you
+close R (though you must run this command once per session).</p>
+<p>When you run this on your own computer, you will receive a message
+giving instructions on how to permanently set this using your <a href="https://docs.posit.co/ide/user/ide/guide/environments/r/managing-r.html#rprofile">.Rprofile</a>
+file.</p>
+</div>
+<div id="finding-ids" class="section level2">
+<h2>Finding IDs</h2>
+<p>Datasets in VecTraits and VecDyn, and GBIF are organised by id.</p>
+<p>You can search for ids related to a particular query using the
+<code>vbdhub.org</code> (aka “the hub”) search functionality via
+<code>search_hub()</code>.</p>
+<p>In this case let’s search the hub for <em>Aedes aegypti</em>, the
+“Yellow Fever mosquito”:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>aedes_results <span class="ot">&lt;-</span> <span class="fu">search_hub</span>(<span class="st">&quot;Aedes aegypti&quot;</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">summary</span>(aedes_results)</span></code></pre></div>
+<pre><code>## Rows: 150, Query: Aedes aegypti
+## 
+## Split by database:
+## gbif   px   vd   vt 
+##   21   46   12   71</code></pre>
+<p>You can see here there are 20 GBIF datasets, 10 VecDyn datasets, and
+71 VecTraits datasets.</p>
+<p>However right now we only have the ids of the data, not the data
+themselves. In order to get that, we must fetch the data from a given
+database.</p>
+</div>
+<div id="filtering-dbs" class="section level2">
+<h2>Filtering dbs</h2>
+<p>Before fetching data, we must extract only the ids relevant to our
+database from our search.</p>
+<blockquote>
+<p>GBIF, VecTraits, and VecDyn do not have unified ids between datasets,
+so if you attempted to get VT ids from another database you would (at
+best) get garbage.</p>
+</blockquote>
+<p>Filtering database results from searches can be performed using the
+<code>filter_db()</code> command:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>aedes_vt <span class="ot">&lt;-</span> <span class="fu">filter_db</span>(aedes_results, <span class="st">&quot;vt&quot;</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>aedes_vt</span></code></pre></div>
+<pre><code>## &lt;ohvbd.ids&gt;
+## Database: vt
+##  [1]  474  475  148  578  126  556  142  144  169  580  577  285  287  863  865
+## [16]  357  473  476  149  573  576  565  555  146  841  842  356  170  214  579
+## [31]  864  359  355  143  147  564  574  575  124  125  346  553  554  354  853
+## [46]  286  901  825  826  145  906  892  893  358  854  855  911  860  828  910
+## [61]  572  557  558  571 1506 1510 1511 1512 1507 1508 1509</code></pre>
+<p>If you only searched the hub for one database, by default
+<code>search_hub()</code> will automatically perform the
+<code>filter_db()</code> operation for you!</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">search_hub</span>(<span class="st">&quot;Aedes aegypti&quot;</span>, <span class="at">db =</span> <span class="st">&quot;vt&quot;</span>)</span></code></pre></div>
+<pre><code>## &lt;ohvbd.ids&gt;
+## Database: vt
+##  [1]  474  475  148  578  126  556  142  144  169  580  577  285  287  863  865
+## [16]  357  473  476  149  573  576  565  555  146  841  842  356  170  214  579
+## [31]  864  359  355  143  147  564  574  575  124  125  346  553  554  354  853
+## [46]  286  901  825  826  145  906  892  893  358  854  855  911  860  828  910
+## [61]  572  557  558  571 1506 1510 1511 1512 1507 1508 1509</code></pre>
+</div>
+<div id="getting-data" class="section level2">
+<h2>Getting data</h2>
+<p>Now you have a vector of datasets from vectraits, we need to actually
+retrieve the data of these datasets through the API.</p>
+<p>To do this we can use the <code>fetch()</code> function. In this case
+let’s get the first 5 <em>Aedes aegypti</em> datasets:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>aedes_vt <span class="ot">&lt;-</span> aedes_vt <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">5</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>aedes_responses <span class="ot">&lt;-</span> aedes_vt <span class="sc">|&gt;</span> <span class="fu">fetch</span>()</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>aedes_responses[[<span class="dv">1</span>]]</span></code></pre></div>
+<pre><code>## &lt;httr2_response&gt;
+## GET https://vectorbyte.crc.nd.edu/portal/api/vectraits-dataset/474/?format=json
+## Status: 200 OK
+## Content-Type: application/json
+## Body: In memory (54992 bytes)</code></pre>
+<p>The <code>fetch()</code> function returns a list of the data in the
+form of the original <code>httr2</code> responses. These are useful if
+you want to know specifics about how the server sent data back, but for
+most usecases it is more useful to extract the data into a
+dataframe.</p>
+<div id="specific-fetch-functions" class="section level3">
+<h3>Specific fetch functions</h3>
+<p><code>fetch()</code> retrieves data from the appropriate database for
+your data. Under the hood it farms out this work to the
+<code>fetch_x()</code> series of functions.</p>
+<p>You can use these yourself for extra piece of mind, though we do not
+really recommend it.</p>
+<p>So the above code could also be written as:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>aedes_responses <span class="ot">&lt;-</span> aedes_vt <span class="sc">|&gt;</span> <span class="fu">fetch_vt</span>()</span></code></pre></div>
+</div>
+</div>
+<div id="extracting-data" class="section level2">
+<h2>Extracting data</h2>
+<p>Now we have a list of responses, we can extract the relevant data
+from them using the <code>glean()</code> function.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>aedes_data <span class="ot">&lt;-</span> aedes_responses <span class="sc">|&gt;</span> <span class="fu">glean</span>()</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Data dimensions: &quot;</span>, <span class="fu">ncol</span>(aedes_data), <span class="st">&quot; cols x &quot;</span>, <span class="fu">nrow</span>(aedes_data), <span class="st">&quot; rows&quot;</span>)</span></code></pre></div>
+<pre><code>## Data dimensions:  157  cols x  727  rows</code></pre>
+<p>This dataset is a bit too large to print here, and often you may only
+want a few columns of data rather than the whole dataset.</p>
+<p>Fortunately the <code>cols</code> argument allows us to filter this
+data out easily. We can also use the argument <code>returnunique</code>
+to instruct ohvbd to return only unique rows.</p>
+<p>So let’s get just the unique locations and trait name combinations
+from our data using the same command as before:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>aedes_data_filtered <span class="ot">&lt;-</span> aedes_responses <span class="sc">|&gt;</span></span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>  <span class="fu">glean</span>(</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>    <span class="at">cols =</span> <span class="fu">c</span>(<span class="st">&quot;Location&quot;</span>, <span class="st">&quot;OriginalTraitName&quot;</span>),</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>    <span class="at">returnunique =</span> <span class="cn">TRUE</span></span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>  )</span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a>aedes_data_filtered</span></code></pre></div>
+<pre><code>## &lt;ohvbd.data.frame&gt;
+## Database: vt
+##   DatasetID                      Location      OriginalTraitName
+## 1       474                Marilia Brazil         fecundity rate
+## 2       475                Marilia Brazil              longevity
+## 3       148      Unversity of Georgia USA       glycogen content
+## 4       578            Fort Myers Florida       development time
+## 5       126 Guadeloupe French West Indies transmission potential</code></pre>
+<div id="specific-glean-functions" class="section level3">
+<h3>Specific glean functions</h3>
+<p>Like <code>fetch()</code>, <code>glean()</code> has database-specific
+variants:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>aedes_data <span class="ot">&lt;-</span> aedes_responses <span class="sc">|&gt;</span> <span class="fu">glean_vt</span>()</span></code></pre></div>
+</div>
+</div>
+<div id="putting-it-all-together" class="section level2">
+<h2>Putting it all together</h2>
+<p>In day-to-day use, you will mostly find yourself using all these
+functions together to create small pipelines.</p>
+<p>A typical pipeline would likely only contain a few lines of code:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">search_hub</span>(<span class="st">&quot;Aedes aegypti&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>  <span class="fu">filter_db</span>(<span class="st">&quot;vt&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">5</span>) <span class="sc">|&gt;</span></span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a>  <span class="fu">fetch</span>() <span class="sc">|&gt;</span></span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a>  <span class="fu">glean</span>(</span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a>    <span class="at">cols =</span> <span class="fu">c</span>(<span class="st">&quot;Interactor1Genus&quot;</span>, <span class="st">&quot;Interactor1Species&quot;</span>, <span class="st">&quot;Latitude&quot;</span>, <span class="st">&quot;Longitude&quot;</span>),</span>
+<span id="cb21-7"><a href="#cb21-7" tabindex="-1"></a>    <span class="at">returnunique =</span> <span class="cn">TRUE</span></span>
+<span id="cb21-8"><a href="#cb21-8" tabindex="-1"></a>  )</span>
+<span id="cb21-9"><a href="#cb21-9" tabindex="-1"></a><span class="fu">head</span>(df)</span></code></pre></div>
+<pre><code>## &lt;ohvbd.data.frame&gt;
+## Database: vt
+##   DatasetID Interactor1Genus Interactor1Species  Latitude Longitude
+## 1       474            Aedes            aegypti -22.21389 -49.94583
+## 2       475            Aedes            aegypti -22.21389 -49.94583
+## 3       148            Aedes            aegypti        NA        NA
+## 4       578            Aedes            aegypti  26.61667 -81.83333
+## 5       126            Aedes            aegypti  16.25000 -61.58333</code></pre>
+<p>A similar pipeline taking advantage of the autofiltering in
+<code>search_hub()</code> might look like this:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">search_hub</span>(<span class="st">&quot;Aedes aegypti&quot;</span>, <span class="at">db =</span> <span class="st">&quot;vt&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">5</span>) <span class="sc">|&gt;</span></span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a>  <span class="fu">fetch</span>() <span class="sc">|&gt;</span></span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a>  <span class="fu">glean</span>(</span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a>    <span class="at">cols =</span> <span class="fu">c</span>(<span class="st">&quot;Interactor1Genus&quot;</span>, <span class="st">&quot;Interactor1Species&quot;</span>, <span class="st">&quot;Latitude&quot;</span>, <span class="st">&quot;Longitude&quot;</span>),</span>
+<span id="cb23-6"><a href="#cb23-6" tabindex="-1"></a>    <span class="at">returnunique =</span> <span class="cn">TRUE</span></span>
+<span id="cb23-7"><a href="#cb23-7" tabindex="-1"></a>  )</span></code></pre></div>
+</div>
+<div id="smart-searching-of-vectorbyte-databases" class="section level2">
+<h2>Smart searching of VectorByte databases</h2>
+<p>One subtlety of VectorByte (in particular) is to do with field
+collisions.</p>
+<p>Let’s imagine that we are looking for traits of whitefly species
+(<em>Bemisia</em>). We can just construct a query to investigate this as
+follows:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">search_hub</span>(<span class="st">&quot;Bemisia&quot;</span>, <span class="st">&quot;vt&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">6</span>) <span class="sc">|&gt;</span></span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a>  <span class="fu">fetch</span>() <span class="sc">|&gt;</span></span>
+<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a>  <span class="fu">glean</span>(</span>
+<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a>    <span class="at">cols =</span> <span class="fu">c</span>(</span>
+<span id="cb24-6"><a href="#cb24-6" tabindex="-1"></a>      <span class="st">&quot;DatasetID&quot;</span>,</span>
+<span id="cb24-7"><a href="#cb24-7" tabindex="-1"></a>      <span class="st">&quot;Interactor1Genus&quot;</span>,</span>
+<span id="cb24-8"><a href="#cb24-8" tabindex="-1"></a>      <span class="st">&quot;Interactor1Species&quot;</span>,</span>
+<span id="cb24-9"><a href="#cb24-9" tabindex="-1"></a>      <span class="st">&quot;Interactor2Genus&quot;</span>,</span>
+<span id="cb24-10"><a href="#cb24-10" tabindex="-1"></a>      <span class="st">&quot;Interactor2Species&quot;</span></span>
+<span id="cb24-11"><a href="#cb24-11" tabindex="-1"></a>      )</span>
+<span id="cb24-12"><a href="#cb24-12" tabindex="-1"></a>    )</span></code></pre></div>
+<p>Now we would expect this to be traits of <em>Bemisia</em> spp,
+however when we look at the <code>Interactor1Genus</code> column we see
+something a touch odd:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a><span class="fu">unique</span>(df<span class="sc">$</span>Interactor1Genus)</span></code></pre></div>
+<pre><code>## [1] &quot;Axinoscymnus&quot; &quot;Bemisia&quot;</code></pre>
+<p><em>Axinoscymnus</em> is a ladybird, but why is it appearing? Let’s
+look at only rows containing <em>Axinoscymnus</em>:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a>df <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">filter</span>(Interactor1Genus <span class="sc">==</span> <span class="st">&quot;Axinoscymnus&quot;</span>) <span class="sc">|&gt;</span> <span class="fu">head</span>()</span></code></pre></div>
+<pre><code>## &lt;ohvbd.data.frame&gt;
+## Database: vt
+##   DatasetID Interactor1Genus Interactor1Species Interactor2Genus
+## 1       160     Axinoscymnus         cardilobus          Bemisia
+## 2       160     Axinoscymnus         cardilobus          Bemisia
+## 3       160     Axinoscymnus         cardilobus          Bemisia
+## 4       160     Axinoscymnus         cardilobus          Bemisia
+## 5       160     Axinoscymnus         cardilobus          Bemisia
+## 6       160     Axinoscymnus         cardilobus          Bemisia
+##   Interactor2Species
+## 1             tabaci
+## 2             tabaci
+## 3             tabaci
+## 4             tabaci
+## 5             tabaci
+## 6             tabaci</code></pre>
+<p>In this scenario, <em>Bemisia</em> is present in the dataset, but it
+is as the “target” rather than the animal that the trait is referring
+to.</p>
+<p>As such we might want to be more specific about precisely which data
+to retrieve. Enter the <code>search_x_smart()</code> family of
+functions.</p>
+<p>These allow you to construct a more specific search.</p>
+<p>So let’s construct the same search as we were wanting to do before,
+but with the smart search.</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">search_vt_smart</span>(<span class="st">&quot;Interactor1Genus&quot;</span>, <span class="st">&quot;contains&quot;</span>, <span class="st">&quot;Bemisia&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb29-2"><a href="#cb29-2" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">6</span>) <span class="sc">|&gt;</span></span>
+<span id="cb29-3"><a href="#cb29-3" tabindex="-1"></a>  <span class="fu">fetch</span>() <span class="sc">|&gt;</span></span>
+<span id="cb29-4"><a href="#cb29-4" tabindex="-1"></a>  <span class="fu">glean</span>(</span>
+<span id="cb29-5"><a href="#cb29-5" tabindex="-1"></a>    <span class="at">cols =</span> <span class="fu">c</span>(</span>
+<span id="cb29-6"><a href="#cb29-6" tabindex="-1"></a>      <span class="st">&quot;DatasetID&quot;</span>,</span>
+<span id="cb29-7"><a href="#cb29-7" tabindex="-1"></a>      <span class="st">&quot;Interactor1Genus&quot;</span>,</span>
+<span id="cb29-8"><a href="#cb29-8" tabindex="-1"></a>      <span class="st">&quot;Interactor1Species&quot;</span>,</span>
+<span id="cb29-9"><a href="#cb29-9" tabindex="-1"></a>      <span class="st">&quot;Interactor2Genus&quot;</span>,</span>
+<span id="cb29-10"><a href="#cb29-10" tabindex="-1"></a>      <span class="st">&quot;Interactor2Species&quot;</span></span>
+<span id="cb29-11"><a href="#cb29-11" tabindex="-1"></a>      )</span>
+<span id="cb29-12"><a href="#cb29-12" tabindex="-1"></a>    )</span>
+<span id="cb29-13"><a href="#cb29-13" tabindex="-1"></a><span class="fu">unique</span>(df<span class="sc">$</span>Interactor1Genus)</span></code></pre></div>
+<pre><code>## [1] &quot;Bemisia&quot;</code></pre>
+<p>Here we have made sure to only search the
+<code>Interactor1Genus</code> column. As such we have only gotten back
+<em>Bemisia</em> traits!</p>
+<p>This same sort of collision is particularly common in the “Citation”
+column, where papers may mention multiple trait names.</p>
+<p>The <code>search_x_smart()</code> functions have many different
+operators and columns that they can work upon. For full details, run
+<code>?search_vt_smart</code> or <code>?search_vd_smart</code> in your
+console.</p>
+<p>In general it is always worthwhile inspecting the data you retrieve
+to make sure that your query returned the data that you thought it
+did.</p>
+</div>
+<div id="futher-steps" class="section level2">
+<h2>Futher steps</h2>
+<p>From here you now have all the data you might need for further
+analysis, so now it’s down to you!</p>
+<p>One final note to end on: it can be advisable to save any output data
+in a csv or parquet format so that you do not need to re-download it
+every time you run your script. This is as easy as running
+<code>write.csv()</code> on your dataframe, then reading it in later
+with <code>read.csv()</code></p>
+<p><span style="opacity: 0.1;font-size: small;">Built in
+18.0008059s</span></p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
