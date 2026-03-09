@@ -15,7 +15,8 @@ search_hub(
   withoutpublished = TRUE,
   returnlist = FALSE,
   simplify = TRUE,
-  connections = 8
+  connections = 8,
+  base_url = "https://api.vbdhub.org"
 )
 }
 \arguments{
@@ -40,6 +41,8 @@ search_hub(
 \item{simplify}{if only a single database was searched, return an \code{ohvbd.ids} object instead (defaults to \code{TRUE}).}
 
 \item{connections}{the number of connections to use to parallelise queries.}
+
+\item{base_url}{the api URL for vbdhub.org (mostly just for QA testing).}
 }
 \value{
 an \code{ohvbd.hub.search} dataframe, an \code{ohvbd.ids} vector (if \code{returnlist=TRUE} and \code{length(db) == 1}) a list (if \code{returnlist=TRUE}) containing the search results.

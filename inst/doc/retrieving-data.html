@@ -402,11 +402,11 @@ file.</p>
 “Yellow Fever mosquito”:</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>aedes_results <span class="ot">&lt;-</span> <span class="fu">search_hub</span>(<span class="st">&quot;Aedes aegypti&quot;</span>)</span>
 <span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">summary</span>(aedes_results)</span></code></pre></div>
-<pre><code>## Rows: 150, Query: Aedes aegypti
+<pre><code>## Rows: 159, Query: Aedes aegypti
 ## 
 ## Split by database:
 ## gbif   px   vd   vt 
-##   21   46   12   71</code></pre>
+##   21   49   18   71</code></pre>
 <p>You can see here there are 20 GBIF datasets, 10 VecDyn datasets, and
 71 VecTraits datasets.</p>
 <p>However right now we only have the ids of the data, not the data
@@ -428,22 +428,16 @@ best) get garbage.</p>
 <span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>aedes_vt</span></code></pre></div>
 <pre><code>## &lt;ohvbd.ids&gt;
 ## Database: vt
-##  [1]  474  475  148  578  126  556  142  144  169  580  577  285  287  863  865
-## [16]  357  473  476  149  573  576  565  555  146  841  842  356  170  214  579
-## [31]  864  359  355  143  147  564  574  575  124  125  346  553  554  354  853
-## [46]  286  901  825  826  145  906  892  893  358  854  855  911  860  828  910
-## [61]  572  557  558  571 1506 1510 1511 1512 1507 1508 1509</code></pre>
+##  [1]  474  475  148  578  126  556  142  144  169  580  577  285  287  863  865  357  476  473  149  573  576  565  555  146  841  842  356  170  214  579  864  359  355  143  147  564  574  575  124
+## [40]  125  346  553  554  354  853  286  901  825  826  145  906  892  893  358  854  855  911  828  860  910  572  557  558  571 1506 1510 1511 1512 1508 1509 1507</code></pre>
 <p>If you only searched the hub for one database, by default
 <code>search_hub()</code> will automatically perform the
 <code>filter_db()</code> operation for you!</p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">search_hub</span>(<span class="st">&quot;Aedes aegypti&quot;</span>, <span class="at">db =</span> <span class="st">&quot;vt&quot;</span>)</span></code></pre></div>
 <pre><code>## &lt;ohvbd.ids&gt;
 ## Database: vt
-##  [1]  474  475  148  578  126  556  142  144  169  580  577  285  287  863  865
-## [16]  357  473  476  149  573  576  565  555  146  841  842  356  170  214  579
-## [31]  864  359  355  143  147  564  574  575  124  125  346  553  554  354  853
-## [46]  286  901  825  826  145  906  892  893  358  854  855  911  860  828  910
-## [61]  572  557  558  571 1506 1510 1511 1512 1507 1508 1509</code></pre>
+##  [1]  474  475  148  578  126  556  142  144  169  580  577  285  287  863  865  357  476  473  149  573  576  565  555  146  841  842  356  170  214  579  864  359  355  143  147  564  574  575  124
+## [40]  125  346  553  554  354  853  286  901  825  826  145  906  892  893  358  854  855  911  828  860  910  572  557  558  571 1506 1510 1511 1512 1508 1509 1507</code></pre>
 </div>
 <div id="getting-data" class="section level2">
 <h2>Getting data</h2>
@@ -571,20 +565,13 @@ look at only rows containing <em>Axinoscymnus</em>:</p>
 <div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a>df <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">filter</span>(Interactor1Genus <span class="sc">==</span> <span class="st">&quot;Axinoscymnus&quot;</span>) <span class="sc">|&gt;</span> <span class="fu">head</span>()</span></code></pre></div>
 <pre><code>## &lt;ohvbd.data.frame&gt;
 ## Database: vt
-##   DatasetID Interactor1Genus Interactor1Species Interactor2Genus
-## 1       160     Axinoscymnus         cardilobus          Bemisia
-## 2       160     Axinoscymnus         cardilobus          Bemisia
-## 3       160     Axinoscymnus         cardilobus          Bemisia
-## 4       160     Axinoscymnus         cardilobus          Bemisia
-## 5       160     Axinoscymnus         cardilobus          Bemisia
-## 6       160     Axinoscymnus         cardilobus          Bemisia
-##   Interactor2Species
-## 1             tabaci
-## 2             tabaci
-## 3             tabaci
-## 4             tabaci
-## 5             tabaci
-## 6             tabaci</code></pre>
+##   DatasetID Interactor1Genus Interactor1Species Interactor2Genus Interactor2Species
+## 1       160     Axinoscymnus         cardilobus          Bemisia             tabaci
+## 2       160     Axinoscymnus         cardilobus          Bemisia             tabaci
+## 3       160     Axinoscymnus         cardilobus          Bemisia             tabaci
+## 4       160     Axinoscymnus         cardilobus          Bemisia             tabaci
+## 5       160     Axinoscymnus         cardilobus          Bemisia             tabaci
+## 6       160     Axinoscymnus         cardilobus          Bemisia             tabaci</code></pre>
 <p>In this scenario, <em>Bemisia</em> is present in the dataset, but it
 is as the “target” rather than the animal that the trait is referring
 to.</p>
@@ -631,7 +618,7 @@ every time you run your script. This is as easy as running
 <code>write.csv()</code> on your dataframe, then reading it in later
 with <code>read.csv()</code></p>
 <p><span style="opacity: 0.1;font-size: small;">Built in
-18.0008059s</span></p>
+13.9313612s</span></p>
 </div>
 
 

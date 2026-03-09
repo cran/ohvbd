@@ -14,6 +14,7 @@
 #' @param returnlist return the raw output list rather than a formatted dataframe.
 #' @param simplify if only a single database was searched, return an `ohvbd.ids` object instead (defaults to `TRUE`).
 #' @param connections the number of connections to use to parallelise queries.
+#' @param base_url the api URL for vbdhub.org (mostly just for QA testing).
 #'
 #' @return an `ohvbd.hub.search` dataframe, an `ohvbd.ids` vector (if `returnlist=TRUE` and `length(db) == 1`) a list (if `returnlist=TRUE`) containing the search results.
 #'
@@ -36,7 +37,8 @@ search_hub <- function(
   withoutpublished = TRUE,
   returnlist = FALSE,
   simplify = TRUE,
-  connections = 8
+  connections = 8,
+  base_url = "https://api.vbdhub.org"
 ) {
   db_canon <- c("vt", "vd", "gbif", "px")
   select_dbs <- intersect(db_canon, db)
@@ -62,6 +64,9 @@ search_hub <- function(
   # Parse location
   # TODO: Check that WKT is well-formatted
   if (!(is.null(locationpoly))) {
+    if (inherits(locationpoly, "list")) {
+      locationpoly <- locationpoly$location_wkt
+    }
     if (inherits(locationpoly, "SpatVector")) {
       locationpoly <- spatvect_to_multipolygon(locationpoly)
     } else if (is.character(locationpoly)) {
@@ -79,7 +84,7 @@ search_hub <- function(
   cli::cli_progress_step("Finding number of results...")
 
   # Find num of results
-  basereq <- request("https://api.vbdhub.org") |> req_user_agent("ROHVBD")
+  basereq <- request(base_url) |> req_user_agent("ROHVBD")
   searchreq <- basereq |> req_url_path_append("search")
 
   req <- searchreq |>
@@ -108,8 +113,13 @@ search_hub <- function(
     cli::cli_alert_info("Returning request object...")
     return(req)
   }
-
-  resp <- req |> req_perform()
+  # browser()
+  resp <- tryCatch({
+    req |> req_perform()
+  }, error = function(e) {
+    resp <- last_response() |> resp_body_json()
+    cli::cli_abort(c("x" = "Error: {cli::col_red(resp$statusCode)} {cli::col_red(resp$error)}", "i" = "{cli::col_yellow(resp$message)}"), call = parent.env(rlang::caller_env()))
+  })
 
   resp <- resp |> resp_body_json()
   results <- resp$count

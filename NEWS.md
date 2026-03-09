@@ -1,4 +1,12 @@
+# ohvbd 1.0.1
+
+* `ohvbd` now explicitly depends on `generics` (as it does anyway via `lubridate`). This should stop issues loading the package after install.
+* `search_hub()` now correctly interfaces with the output of `match_countries()` even when `onlywkt` is not provided.
+
 # ohvbd 1.0.0
+
+*First CRAN release*
+
 **Major API change**
 
 * `extract_` functions are now `glean_`.
